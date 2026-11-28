@@ -1,0 +1,15 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --with ruff ruff check .
+      - run: uv run python -c "from app.gateway import _cache_key, _store, _cached, metrics; k=_cache_key([{'role':'user','content':'hi'}]); _store(k,{'answer':'x'}); assert _cached(k)['answer']=='x'; print('cache ok')"
